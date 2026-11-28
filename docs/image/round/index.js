@@ -86,7 +86,7 @@ class Misc {
     const c = canvas.getContext('2d');
     const data = c.getImageData(0, 0, w, h);
 
-    const center = [440, 71]; // 1607, 71
+    const center = [440, 71]; // 横 1607, 高さ 71
     const router = 37;
     const rinner = 4;
     const ps = [
@@ -95,9 +95,7 @@ class Misc {
     ];
 
     for (let lr = 0; lr < 2; ++lr) {
-      /**
-       * 度角度範囲
-       */
+      /** 度角度範囲 */
       const range = [ps[0][4], ps[1][4]];
       if (lr === 1) {
         center[0] = 2047 - center[0];
@@ -151,6 +149,122 @@ class Misc {
       }
     }
     c.putImageData(data, 0, 0);
+  }
+
+  /**
+   * すでに存在するテクスチャを丸くならす
+   * @param {HTMLCanvasElement} canvas 
+   */
+  async change1(canvas) {
+    console.log('change1');
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const c = canvas.getContext('2d');
+    const data = c.getImageData(0, 0, w, h);
+
+    const center = [440, 71]; // 横 1607, 高さ 71
+    const router = 37;
+    const rinner = 4;
+    const ps = [
+      [0, 0, 0, 255, 70], // 色を保存する。角度
+      [0, 0, 0, 255, 130], // 角度
+    ];
+
+
+    const areas = [
+      {left: 392, top: 24, right: 486 - 1, bottom: 120 - 1, type: 'custom1'},
+      // face
+      {left: 834, top: 128, right: 1024 - 1, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
+
+      {left: 0, top: 0, right: 512 - 1, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
+      {left: 512, top: 0, right: 768-1, bottom: 512 - 1, type: 'colored', pow: 4, colored: [255, 255, 255]},
+
+      {left: 0, top: 512, right: 569, bottom: 1024 - 1, type: 'muladd', mul: 0.5, add: 0},
+      {left: 569, top: 512, right: 1024 - 1, bottom: 1024 - 1, type: 'colored', pow: 4, colored: [255, 255, 255]},
+
+      {left: 0, top: 1024, right: 1024 - 1, bottom: 2048, type: 'muladd', mul: 0.5, add: 0},
+    ];
+
+    const lumas = [];
+
+        for (let y = 0; y < h; ++y) {
+          for (let x = 0; x < w; ++x) {
+
+            /** 先に見つかったもののみ */
+            const index = areas.findIndex(v => {
+              let x0 = v.left;
+              let x1 = v.right;
+              if (x >= w / 2) {
+                x0 = w - v.right;
+                x1 = w - v.left;
+              }
+              if (x0 <= x && x <= x1) {
+                // ok
+              } else {
+                return false;
+              }
+              let y0 = v.top;
+              let y1 = v.bottom;
+              if (y0 <= y && y <= y1) {
+                // ok
+              } else {
+                return false;
+              }
+              return true;
+            });
+            if (index < 0) {
+              continue;
+            }
+            const area = areas[index];
+
+            const offset = (x + h * y) * 4;
+            let r = data.data[offset+0];
+            let g = data.data[offset+1];
+            let b = data.data[offset+2];
+            let a = 255;
+
+            let t = 0;
+            /** 0-255 */
+            let luma = (r * 77 + g * 150 + b * 29) / 256;
+
+            switch (area.type) {
+              case 'muladd':
+                r = r * area.mul + area.add;
+                g = g * area.mul + area.add;
+                b = b * area.mul + area.add;
+                break;
+              case 'colored':
+                // 黒-白にするには 4-5 付近 
+                luma = (luma / 256) ** area.pow;
+
+                r = area.colored[0] * luma;
+                g = area.colored[1] * luma;
+                b = area.colored[2] * luma;
+                break;
+              default:
+                t = luma / 256 + 0.25;
+                r = 256 * t + 256 * (1 - t);
+                g = 256 * t + 0 * (1 - t);
+                b = 256 * t + 0 * (1 - t);
+                break;
+            }
+
+            data.data[offset+0] = r;
+            data.data[offset+1] = g;
+            data.data[offset+2] = b;
+            data.data[offset+3] = a;
+          }
+        }
+
+    c.putImageData(data, 0, 0);
+
+    {
+      const upper = Math.max(...lumas);
+      const lower = Math.min(...lumas);
+      console.log('luma', lower, upper);
+    }
+
   }
 
   /**
@@ -729,7 +843,7 @@ class Misc {
   }
 
   /**
-   * 
+   * g をグレースケール化
    * @param {HTMLCanvasElement} canvas
    */
   convColor(canvas) {
@@ -742,7 +856,7 @@ class Misc {
     for (let i = 0; i < h; ++i) {
       for (let j = 0; j < w; ++j) {
         let ft = (j + i * w) * 4;
-        let r = dat.data[ft];
+        let r = dat.data[ft  ];
         let g = dat.data[ft+1];
         let b = dat.data[ft+2];
         let a = dat.data[ft+3];
@@ -757,7 +871,7 @@ class Misc {
           return Math.max(0, Math.min(255, Math.round(v)));
         });
 
-        dat.data[ft] = cols[0];
+        dat.data[ft  ] = cols[0];
         dat.data[ft+1] = cols[1];
         dat.data[ft+2] = cols[2];
         dat.data[ft+3] = cols[3];
@@ -880,7 +994,8 @@ class Misc {
         ev.dataTransfer.dropEffect = 'copy';
         const canvas = document.getElementById('subcanvas');
         await this.loadFileToCanvas(ev.dataTransfer.files[0], canvas);
-        this.round(canvas);
+        //this.round(canvas);
+        this.change1(canvas);
       });
     }
 
