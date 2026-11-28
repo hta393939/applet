@@ -241,17 +241,31 @@ class Misc {
                   if (x >= w / 2) {
                     center[0] = w - 1 - center[0];
                   }
-                  let d = Math.sqrt((x - center[0]) ** 2 + (y - center[1]) ** 2);
+                  let dx = x - center[0];
+                  let dy = y - center[1];
+                  let d = Math.sqrt(dx ** 2 + dy ** 2);
+                  let ang = Math.atan2(dy, dx);
 
-                  const router = 37;
-                  const rinner = 4;
-                  let t2 = (d - router) * 1 / 8;
+                  const router = 37 + 8;
+                  //const rinner = 4;
+                  const rinner = 37 + 4;
+
+                  let t2 = (d - router) * 1 / 2;
+                  //if (0 <= t2 && t2 <= 1) {
+                  //  t2 = Math.sin(ang * 32) * 1 / 2;
+                  //}
                   t2 = Math.max(0, Math.min(1, t2));
 
-                  let t1 = luma / 256 + 0.25;
-                  let r1 = 256 * t1 + 256 * (1 - t1);
-                  let g1 = 240 * t1 +   0 * (1 - t1);
-                  let b1 = 240 * t1 +   0 * (1 - t1);
+                  let t1 = luma / 256 + 1 / 8;
+                  let r1 = 240 * t1 + 240 * (1 - t1);
+                  let g1 = 224 * t1 +   0 * (1 - t1);
+                  let b1 = 224 * t1 +   0 * (1 - t1);
+                  let k1 = (1 - 0.5 * Math.max(0, Math.min(1,
+                    (d - rinner) / 4
+                  ))) ** 0.5;
+                  r1 *= k1;
+                  g1 *= k1;
+                  b1 *= k1;
 
                   let r2 = r * 0.5;
                   let g2 = g * 0.5;
