@@ -163,27 +163,24 @@ class Misc {
     const c = canvas.getContext('2d');
     const data = c.getImageData(0, 0, w, h);
 
-    const center = [440, 71]; // 横 1607, 高さ 71
-    const router = 37;
-    const rinner = 4;
-    const ps = [
-      [0, 0, 0, 255, 70], // 色を保存する。角度
-      [0, 0, 0, 255, 130], // 角度
-    ];
-
-
     const areas = [
       {left: 392, top: 24, right: 486 - 1, bottom: 120 - 1, type: 'custom1'},
+      {left: 2048 - 1 - 486, top: 24, right: 2048 - 1 - 392, bottom: 120 - 1, type: 'custom1'},
+
       // face
-      {left: 834, top: 128, right: 1024 - 1, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
+      {left: 834, top: 128, right: 2048 - 1 - 834, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
 
-      {left: 0, top: 0, right: 512 - 1, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
+      // 
       {left: 512, top: 0, right: 768-1, bottom: 512 - 1, type: 'colored', pow: 4, colored: [255, 255, 255]},
+      {left: 2048-1-768, top: 0, right: 2048-1-512, bottom: 512 - 1, type: 'colored', pow: 4, colored: [255, 255, 255]},
 
-      {left: 0, top: 512, right: 569, bottom: 1024 - 1, type: 'muladd', mul: 0.5, add: 0},
-      {left: 569, top: 512, right: 1024 - 1, bottom: 1024 - 1, type: 'colored', pow: 4, colored: [255, 255, 255]},
+      // 両脇
+      {left: 0, top: 0, right: 512 - 1, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
+      {left: 1536, top: 0, right: 2048 - 1, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
 
-      {left: 0, top: 1024, right: 1024 - 1, bottom: 2048, type: 'muladd', mul: 0.5, add: 0},
+      // 下半分
+      {left: 569, top: 512, right: 2048 - 1 - 569, bottom: 1024 - 1, type: 'colored', pow: 4, colored: [255, 255, 255]},
+      {left: 0, top: 512, right: 2048, bottom: 2048, type: 'muladd', mul: 0.5, add: 0},
     ];
 
     const lumas = [];
@@ -195,10 +192,6 @@ class Misc {
             const index = areas.findIndex(v => {
               let x0 = v.left;
               let x1 = v.right;
-              if (x >= w / 2) {
-                x0 = w - v.right;
-                x1 = w - v.left;
-              }
               if (x0 <= x && x <= x1) {
                 // ok
               } else {
@@ -242,11 +235,32 @@ class Misc {
                 g = area.colored[1] * luma;
                 b = area.colored[2] * luma;
                 break;
-              default:
-                t = luma / 256 + 0.25;
-                r = 256 * t + 256 * (1 - t);
-                g = 256 * t + 0 * (1 - t);
-                b = 256 * t + 0 * (1 - t);
+              case 'custom1':
+                {
+                  const center = [440, 71]; // 横 1607, 高さ 71
+                  if (x >= w / 2) {
+                    center[0] = w - 1 - center[0];
+                  }
+                  let d = Math.sqrt((x - center[0]) ** 2 + (y - center[1]) ** 2);
+
+                  const router = 37;
+                  const rinner = 4;
+                  let t2 = (d - router) * 1 / 8;
+                  t2 = Math.max(0, Math.min(1, t2));
+
+                  let t1 = luma / 256 + 0.25;
+                  let r1 = 256 * t1 + 256 * (1 - t1);
+                  let g1 = 240 * t1 +   0 * (1 - t1);
+                  let b1 = 240 * t1 +   0 * (1 - t1);
+
+                  let r2 = r * 0.5;
+                  let g2 = g * 0.5;
+                  let b2 = b * 0.5;
+
+                  r = r1 * (1 - t2) + r2 * t2;
+                  g = g1 * (1 - t2) + g2 * t2;
+                  b = b1 * (1 - t2) + b2 * t2;
+                }
                 break;
             }
 
