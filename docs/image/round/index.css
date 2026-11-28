@@ -27,6 +27,7 @@
 }
 
 #subcanvas {
+  max-width: 40vw;
   border: solid 1px red;
 }
 

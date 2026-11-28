@@ -853,9 +853,9 @@ class Misc {
   async parseImage(file) {
     const img = new Image();
     img.addEventListener('load', () => {
-/**
- * @type {HTMLCanvasElement}
- */
+    /**
+     * @type {HTMLCanvasElement}
+     */
       const canvas = document.getElementById('maincanvas');
       canvas.width = img.width;
       canvas.height = img.height;
