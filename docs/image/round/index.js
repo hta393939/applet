@@ -163,24 +163,25 @@ class Misc {
     const c = canvas.getContext('2d');
     const data = c.getImageData(0, 0, w, h);
 
+    const brown_k = 4 / 8;
     const areas = [
-      {left: 392, top: 24, right: 486 - 1, bottom: 120 - 1, type: 'custom1'},
-      {left: 2048 - 1 - 486, top: 24, right: 2048 - 1 - 392, bottom: 120 - 1, type: 'custom1'},
+      {left: 392, top: 24, right: 486 + 4 - 1, bottom: 120 - 1, type: 'custom1'},
+      {left: 2048 - 1 - 486 - 4, top: 24, right: 2048 - 1 - 392, bottom: 120 - 1, type: 'custom1'},
 
       // face
-      {left: 834, top: 128, right: 2048 - 1 - 834, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
+      {left: 834, top: 128, right: 2048 - 1 - 834, bottom: 512 - 1, type: 'muladd', mul: brown_k, add: 0},
 
       // 
       {left: 512, top: 0, right: 768-1, bottom: 512 - 1, type: 'colored', pow: 4, colored: [255, 255, 255]},
       {left: 2048-1-768, top: 0, right: 2048-1-512, bottom: 512 - 1, type: 'colored', pow: 4, colored: [255, 255, 255]},
 
       // 両脇
-      {left: 0, top: 0, right: 512 - 1, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
-      {left: 1536, top: 0, right: 2048 - 1, bottom: 512 - 1, type: 'muladd', mul: 0.5, add: 0},
+      {left: 0, top: 0, right: 512 - 1, bottom: 512 - 1, type: 'muladd', mul: brown_k, add: 0},
+      {left: 1536, top: 0, right: 2048 - 1, bottom: 512 - 1, type: 'muladd', mul: brown_k, add: 0},
 
       // 下半分
       {left: 569, top: 512, right: 2048 - 1 - 569, bottom: 1024 - 1, type: 'colored', pow: 4, colored: [255, 255, 255]},
-      {left: 0, top: 512, right: 2048, bottom: 2048, type: 'muladd', mul: 0.5, add: 0},
+      {left: 0, top: 512, right: 2048, bottom: 2048, type: 'muladd', mul: brown_k, add: 0},
     ];
 
     const lumas = [];
@@ -246,9 +247,8 @@ class Misc {
                   let d = Math.sqrt(dx ** 2 + dy ** 2);
                   let ang = Math.atan2(dy, dx);
 
-                  const router = 37 + 8;
-                  //const rinner = 4;
-                  const rinner = 37 + 4;
+                  const router = 46;
+                  const rinner = 17;
 
                   let t2 = (d - router) * 1 / 2;
                   //if (0 <= t2 && t2 <= 1) {
@@ -258,18 +258,18 @@ class Misc {
 
                   let t1 = luma / 256 + 1 / 8;
                   let r1 = 240 * t1 + 240 * (1 - t1);
-                  let g1 = 224 * t1 +   0 * (1 - t1);
-                  let b1 = 224 * t1 +   0 * (1 - t1);
+                  let g1 = 224 * t1 +  64 * (1 - t1);
+                  let b1 = 224 * t1 +  64 * (1 - t1);
                   let k1 = (1 - 0.5 * Math.max(0, Math.min(1,
-                    (d - rinner) / 4
+                    (d - rinner) * 1 / 4
                   ))) ** 0.5;
                   r1 *= k1;
                   g1 *= k1;
                   b1 *= k1;
 
-                  let r2 = r * 0.5;
-                  let g2 = g * 0.5;
-                  let b2 = b * 0.5;
+                  let r2 = r * brown_k;
+                  let g2 = g * brown_k;
+                  let b2 = b * brown_k;
 
                   r = r1 * (1 - t2) + r2 * t2;
                   g = g1 * (1 - t2) + g2 * t2;
@@ -1043,6 +1043,17 @@ class Misc {
     }
 
     {
+      const el = document.getElementById('idsubdownload');
+      el?.addEventListener('click', () => {
+        /** @type {HTMLCanvasElement} */
+        const canvas = document.getElementById('subcanvas');
+        canvas.toBlob((blob) => {
+          this.download(blob, `_body_c.png`);
+        });
+      });
+    }
+
+    {
       const el = document.getElementById('idmake1');
       el?.addEventListener('click', async () => {
         const canvas = document.getElementById('maincanvas');
@@ -1102,6 +1113,18 @@ class Misc {
       });
     }
 
+  }
+
+  /**
+   * 
+   * @param {Blob} blob 
+   * @param {string} name 
+   */
+  download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
   }
 
 }
