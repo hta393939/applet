@@ -886,7 +886,8 @@ class Misc {
    * @param {HTMLCanvasElement} canvas
    */
   half(canvas) {
-    console.log('half called');
+    const k = 0.5;
+    console.log('half called', k);
     const c = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
@@ -900,9 +901,9 @@ class Misc {
         let b = dat.data[ft+2];
         let a = dat.data[ft+3];
 
-        r = this.round(r / 2);
-        g = this.round(g / 2);
-        b = this.round(b / 2);
+        r = this.round(r * k);
+        g = this.round(g * k);
+        b = this.round(b * k);
 
         dat.data[ft  ] = r;
         dat.data[ft+1] = g;
