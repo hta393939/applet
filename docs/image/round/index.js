@@ -871,6 +871,49 @@ class Misc {
   }
 
   /**
+   * 0.5を偶数へ丸め
+   * @param {number} x 
+   * @returns 
+   */
+  round(x) {
+    const n = Math.floor(x);
+    const mod = x - n;
+    return (n + (mod > 0.5 ? 1 : 0) + (mod === 0.5 ? (n & 1) : 0));
+  }
+
+  /**
+   * 
+   * @param {HTMLCanvasElement} canvas
+   */
+  half(canvas) {
+    console.log('half called');
+    const c = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const dat = c.getImageData(0, 0, w, h);
+
+    for (let i = 0; i < h; ++i) {
+      for (let j = 0; j < w; ++j) {
+        let ft = (j + i * w) * 4;
+        let r = dat.data[ft  ];
+        let g = dat.data[ft+1];
+        let b = dat.data[ft+2];
+        let a = dat.data[ft+3];
+
+        r = this.round(r / 2);
+        g = this.round(g / 2);
+        b = this.round(b / 2);
+
+        dat.data[ft  ] = r;
+        dat.data[ft+1] = g;
+        dat.data[ft+2] = b;
+        dat.data[ft+3] = a;
+      }
+    }
+    c.putImageData(dat, 0, 0);
+  }
+
+  /**
    * g をグレースケール化
    * @param {HTMLCanvasElement} canvas
    */
@@ -1008,6 +1051,15 @@ class Misc {
     img.src = URL.createObjectURL(file);
   }
 
+  getCommon() {
+    const param = {};
+    for (const k of ['acttype', ]) { // value
+      const el = document.getElementById(k);
+      param[k] = el.value;
+    }
+    return param;
+  }
+
   setListener() {
     {
       const el = window;
@@ -1022,8 +1074,21 @@ class Misc {
         ev.dataTransfer.dropEffect = 'copy';
         const canvas = document.getElementById('subcanvas');
         await this.loadFileToCanvas(ev.dataTransfer.files[0], canvas);
+
+        const param = this.getCommon();
+
         //this.round(canvas);
-        this.change1(canvas);
+        //this.change1(canvas);
+
+        switch (param.acttype) {
+          case 'sublight':
+            this.change1(canvas);
+            break;
+          case 'half':
+            this.half(canvas);
+            break;
+        }
+
       });
     }
 
